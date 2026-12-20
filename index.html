@@ -97,6 +97,11 @@
     a {
       text-underline-offset: 4px;
     }
+    #mate:not([hidden]) {
+      display: block;
+      margin-top: 8px;
+      color: #ffb470;
+    }
     h1 {
       font-size: 26px;
       margin: 20px 0 0;
@@ -168,6 +173,7 @@
       <small id="count">COMPONENTS</small>
       <select id="part" aria-label="Choose component"></select>
       <h1 id="name"></h1>
+      <a id="mate" hidden></a>
       <dl id="stats"></dl>
       <small>MODEL LIMITS</small>
       <p id="notes"></p>

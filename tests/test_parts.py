@@ -25,7 +25,8 @@ def pair(part, other):
     model = mj.MjModel.from_xml_string(ET.tostring(root, encoding="unicode"))
     data = mj.MjData(model)
 
-    def touches(x, y, z):
+    def touches(x, y, z, yaw=0):
+        data.qpos[3:7] = np.cos(yaw / 2), 0, 0, np.sin(yaw / 2)
         data.qpos[:3] = x, y, z
         mj.mj_forward(model, data)
         return data.ncon > 0
@@ -92,3 +93,38 @@ class PartChecks(unittest.TestCase):
                 for sign in (-1, 1):
                     self.assertFalse(test(x + sign * (half + 0.0012), y, z))
                     self.assertTrue(test(x + sign * (half + 0.0008), y, z))
+
+    def test_square_alignment(self):
+        by_id = {p["id"]: p for p in PARTS}
+        guides = [p for p in PARTS if p["family"] == "square-guide"]
+        self.assertEqual(len(guides), 4)
+        for guide in guides:
+            with self.subTest(id=guide["id"]):
+                peg = by_id[guide["features"]["mate_id"]]
+                self.assertEqual(peg["features"]["mate_id"], guide["id"])
+                side = peg["features"]["side_m"]
+                self.assertAlmostEqual(guide["features"]["opening_m"] - side, 0.0002)
+                touches = pair(guide, body(peg["id"]))
+                height = guide["bounds_m"][1][2]
+                for yaw in (0, np.pi / 2):
+                    for z in np.linspace(height + 0.001, -0.001, 25):
+                        self.assertFalse(touches(0, 0, z, yaw))
+                self.assertFalse(touches(0.00008, 0, 0, 0))
+                self.assertTrue(touches(0, 0.00012, 0, 0))
+                self.assertFalse(touches(0, 0, height + 0.001, np.pi / 4))
+                self.assertTrue(touches(0, 0, height / 2, np.pi / 4))
+
+    def test_flange_shoulder(self):
+        probe = ET.fromstring(
+            '<body><freejoint/><geom type="box" size=".00025 .00025 .00025"/></body>'
+        )
+        for p in PARTS:
+            if p["family"] != "flanged-bushing":
+                continue
+            with self.subTest(id=p["id"]):
+                features = p["features"]
+                shoulder = p["bounds_m"][1][2] - features["flange_thickness_m"]
+                x = (features["barrel_m"] + features["flange_m"]) / 4
+                touches = pair(p, probe)
+                self.assertFalse(touches(x, 0, shoulder - 0.0004))
+                self.assertTrue(touches(x, 0, shoulder - 0.0001))

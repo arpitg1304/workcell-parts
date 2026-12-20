@@ -1,0 +1,13 @@
+<mujoco model="square-guide-20">
+  <compiler angle="radian" />
+  <worldbody>
+    <body name="square-guide-20">
+      <freejoint />
+      <inertial mass="0.016730840603204584" pos="-1.75781966552e-18 -7.33865008049e-19 0.00496618426708" fullinertia="2.13892789708e-06 2.13892789708e-06 4.00353805459e-06 3.35719373401e-23 -1.83461443603e-23 -9.04433251031e-23" />
+      <geom type="box" pos="-0.0131 0 0.005" size="0.003 0.0161 0.005" euler="0 0 0" />
+      <geom type="box" pos="0 -0.0131 0.005" size="0.0101 0.003 0.005" euler="0 0 0" />
+      <geom type="box" pos="0.0131 0 0.005" size="0.003 0.0161 0.005" euler="0 0 0" />
+      <geom type="box" pos="0 0.0131 0.005" size="0.0101 0.003 0.005" euler="0 0 0" />
+    </body>
+  </worldbody>
+</mujoco>

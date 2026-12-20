@@ -1,0 +1,10 @@
+<mujoco model="square-peg-5-32">
+  <compiler angle="radian" />
+  <worldbody>
+    <body name="square-peg-5-32">
+      <freejoint />
+      <inertial mass="0.006202187967254701" pos="5.71899683731e-19 2.65527290872e-19 0.0160643808662" fullinertia="5.36381578217e-07 5.36381578217e-07 2.57145053524e-08 -4.79596728391e-26 2.50575661794e-23 1.08884719574e-23" />
+      <geom type="box" pos="0 0 0.016" size="0.0025 0.0025 0.016" euler="0 0 0" />
+    </body>
+  </worldbody>
+</mujoco>

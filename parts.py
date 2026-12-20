@@ -6,6 +6,7 @@ import cadquery as cq
 
 # sRGB, metallic, roughness, nominal density (kg/m³)
 MATERIALS = {
+    "bronze": ("c98546", 0.83, 0.31, 8800),
     "steel": ("aebbc6", 0.88, 0.24, 7800),
     "polished": ("e1e7ed", 0.94, 0.17, 7800),
     "alloy": ("b2c0cb", 0.74, 0.36, 2700),
@@ -49,14 +50,14 @@ def ring(outer, bore, height, edge, z=0):
     return blank.extrude(height).edges("%Circle").chamfer(edge)
 
 
-def shell(part, diameter, bore, height, segments=32):
+def shell(part, diameter, bore, height, segments=32, z=0):
     """Tangent boxes preserve the minimum aperture. Adjacent corners overlap."""
     a, b = bore / 2, diameter / 2
     for i in range(segments):
         theta = i * 2 * pi / segments
         r = (a + b) / 2
         part.box(
-            (r * cos(theta), r * sin(theta), height / 2),
+            (r * cos(theta), r * sin(theta), z + height / 2),
             (b - a, 2 * b * tan(pi / segments), height),
             theta,
         )
@@ -205,6 +206,58 @@ def bracket(w):
     return p
 
 
+def square_peg(side):
+    h = 32
+    p = Part(
+        f"square-peg-{side}-{h}", "square-peg", side, (0, 0, 22), 4,
+        dict(side_m=side / 1000, mate_id=f"square-guide-{side}"),
+        "Full square collision envelope omits the lead-in and edge breaks.",
+    )
+    shaft = block(0, 0, 0, side, side, h).edges("<Z").chamfer(0.65)
+    p.add("steel", shaft.edges(">Z").chamfer(0.25).edges("|Z").fillet(0.12))
+    p.box((0, 0, h / 2), (side, side, h))
+    return p
+
+
+def square_guide(side):
+    opening, wall, h = side + 0.2, 6, 10
+    width = opening + 2 * wall
+    p = Part(
+        f"square-guide-{side}", "square-guide", width, (0, 0, h / 2), 4,
+        dict(opening_m=opening / 1000, mate_id=f"square-peg-{side}-32"),
+        "Straight square through-hole. Collision omits the entry bevel and rounded exterior.",
+    )
+    guide = block(0, 0, 0, width, width, h).edges("|Z").fillet(2)
+    guide = guide.cut(block(0, 0, -1, opening, opening, h + 2))
+    p.add("blue", guide.edges(">Z").chamfer(0.7).edges("<Z").chamfer(0.25))
+    for sign in (-1, 1):
+        offset = sign * (opening + wall) / 2
+        p.box((offset, 0, h / 2), (wall, width, h))
+        p.box((0, offset, h / 2), (opening, wall, h))
+    return p
+
+
+def flanged_bushing(bore, barrel, flange, h, lip):
+    shoulder = h - lip
+    p = Part(
+        f"bushing-{bore}-{barrel}-{h}", "flanged-bushing",
+        flange, (0, 0, h - lip / 2), 0,
+        dict(bore_m=bore / 1000, barrel_m=barrel / 1000,
+             flange_m=flange / 1000, flange_thickness_m=lip / 1000),
+        "Rigid bronze sleeve. Two tangent shells preserve the bore and flange step. No edge breaks in collision.",
+    )
+    a, b, c = bore / 2, barrel / 2, flange / 2
+    profile = [
+        (a + 0.25, 0), (b - 0.35, 0), (b, 0.35), (b, shoulder),
+        (c - 0.2, shoulder), (c, shoulder + 0.2), (c, h - 0.3),
+        (c - 0.3, h), (a + 0.35, h), (a, h - 0.35), (a, 0.25),
+    ]
+    p.add("bronze", cq.Workplane("XZ").polyline(profile).close().revolve())
+    shell(p, barrel, bore, shoulder)
+    shell(p, flange, bore, lip, z=shoulder)
+    return p
+
+
 def catalog():
     for d, bore, h in [(16, 8, 12), (20, 10, 16), (24, 12, 20)]:
         yield spacer(d, bore, h)
@@ -216,3 +269,8 @@ def catalog():
         yield housing(n)
     for w in (36, 48):
         yield bracket(w)
+    for side in (5, 10, 15, 20):
+        yield square_peg(side)
+        yield square_guide(side)
+    for dims in [(8, 14, 18, 8, 3), (10, 16, 20, 10, 3), (12, 18, 22, 10, 3)]:
+        yield flanged_bushing(*dims)

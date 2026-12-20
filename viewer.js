@@ -85,13 +85,22 @@ const edges = new T.EdgesGeometry(cube);
 let mode = "visual",
   revision = 0;
 const names = {
+  "square-peg": "Square peg",
+  "square-guide": "Square guide",
+  "flanged-bushing": "Flanged bushing",
   spacer: "Turned spacer",
   "sealed-bearing": "Sealed bearing",
   "angle-bracket": "Mounting bracket",
   "keyed-housing": "Keyed socket",
   "locating-pin": "Locating pin",
 };
-for (const p of parts) $("part").add(new Option(p.id, p.id));
+for (const family of new Set(parts.map((p) => p.family))) {
+  const group = document.createElement("optgroup");
+  group.label = names[family] ?? family;
+  for (const p of parts.filter((p) => p.family === family))
+    group.append(new Option(p.id, p.id));
+  $("part").append(group);
+}
 $("count").textContent = parts.length + " COMPONENTS";
 function frame(target, offset) {
   controls.target.set(...target);
@@ -106,7 +115,7 @@ async function update(reset) {
     (v, i) => Math.round((v - p.bounds_m[0][i]) * 10000) / 10,
   );
   const g = p.candidate_grasp;
-  $("name").textContent = names[p.family];
+  $("name").textContent = names[p.family] ?? p.family;
   $("notes").textContent =
     p.limitations +
     (mode === "grasp" ? " Orange pads show the nominal grasp axis only." : "");
@@ -118,6 +127,14 @@ async function update(reset) {
     "Collision boxes": p.collision_boxes.length,
   };
   if (p.features.bore_m) stats.Bore = p.features.bore_m * 1000 + " mm";
+  if (p.features.opening_m)
+    stats["Square opening"] = (p.features.opening_m * 1000).toFixed(1) + " mm";
+  const mate = parts.find((other) => other.id === p.features.mate_id);
+  $("mate").hidden = !mate;
+  if (mate) {
+    $("mate").href = "#" + mate.id;
+    $("mate").textContent = "View matching " + names[mate.family].toLowerCase();
+  }
   $("stats").replaceChildren();
   for (const [k, v] of Object.entries(stats)) {
     const dt = document.createElement("dt"),
