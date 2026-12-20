@@ -1,0 +1,13 @@
+<mujoco model="socket-2x3">
+  <compiler angle="radian" />
+  <worldbody>
+    <body name="socket-2x3">
+      <freejoint />
+      <inertial mass="0.007135319334469741" pos="-6.900012144e-19 0.000491485473575 0.00854328384537" fullinertia="3.78508876097e-07 4.29491519171e-07 4.36159225943e-07 3.30872245021e-24 1.80945758996e-23 -6.03287944122e-09" />
+      <geom type="box" pos="-0.008 -0.0085 0.008" size="0.0007 0.0005 0.007" euler="0 0 0" />
+      <geom type="box" pos="0.008 -0.0085 0.008" size="0.0007 0.0005 0.007" euler="0 0 0" />
+      <geom type="box" pos="0 0 0.009" size="0.01 0.008 0.009" euler="0 0 0" />
+      <geom type="box" pos="0 0.0095 0.01" size="0.0045 0.0015 0.006" euler="0 0 0" />
+    </body>
+  </worldbody>
+</mujoco>

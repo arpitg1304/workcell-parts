@@ -1,0 +1,11 @@
+<mujoco model="angle-48-30">
+  <compiler angle="radian" />
+  <worldbody>
+    <body name="angle-48-30">
+      <freejoint />
+      <inertial mass="0.03308176552581818" pos="1.1969471686e-18 0.00569677744608 0.0106314207756" fullinertia="4.51141311963e-06 9.13403264198e-06 8.01496170393e-06 2.86966904294e-22 3.78945351436e-23 -1.17189420552e-06" />
+      <geom type="box" pos="0 0 0.0025" size="0.024 0.013 0.0025" euler="0 0 0" />
+      <geom type="box" pos="0 0.01 0.0175" size="0.024 0.003 0.0125" euler="0 0 0" />
+    </body>
+  </worldbody>
+</mujoco>

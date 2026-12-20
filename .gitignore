@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+.DS_Store
+*.log
+.preview/
+node_modules/
+.ruff_cache/

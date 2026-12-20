@@ -1,0 +1,6 @@
+{
+  "name": "workcell-parts",
+  "private": true,
+  "scripts": {"preview": "python3 -m http.server 8041 --bind 127.0.0.1"},
+  "dependencies": {"three": "0.180.0"}
+}
