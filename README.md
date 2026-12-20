@@ -4,7 +4,7 @@
 
 ![A blue slotted angle bracket, keyed connector housings, sealed bearings, turned spacers and locating pins rendered from the included GLBs](docs/workcell.jpg)
 
-[Browse 17 parts](assets/) · [Machine-readable catalog](assets/catalog.json) · [Part definitions](parts.py) · [Fit tests](tests/test_parts.py)
+[Explore 17 parts in 3D](https://arpitg1304.github.io/workcell-parts/) · [Download files](assets/) · [Machine-readable catalog](assets/catalog.json) · [Part definitions](parts.py) · [Fit tests](tests/test_parts.py)
 
 Try a 7.8 mm pin in an 8 mm spacer. Then swap it for an 8.2 mm pin. Both look plausible on screen. In MuJoCo, one clears the opening and the other hits the rim.
 
@@ -22,14 +22,18 @@ Each directory contains **model.step** for CAD, **visual.glb** with PBR material
 
 ## Inspect in the browser
 
-Run these commands in a clone of this repository with Node.js, npm and Python 3 installed.
+[Open the 48 × 30 angle bracket in 3D](https://arpitg1304.github.io/workcell-parts/#angle-48-30). Drag to orbit, scroll to zoom and switch between **Visual**, **Collision** and **Grasp**. The orange pads mark a candidate grasp. Select another part and copy the URL to share it.
+
+### Run locally
+
+In a clone of this repository with Node.js, npm and Python 3 installed, run
 
 ```sh
 npm ci
 npm run preview
 ```
 
-Open [the inspector](http://127.0.0.1:8041/#bearing-32-12-10). Drag to orbit, scroll to zoom and switch between **Visual**, **Collision** and **Grasp**. The orange pads mark a candidate grasp. The viewer loads Three.js locally.
+Open [the local inspector](http://127.0.0.1:8041/#bearing-32-12-10). The viewer loads Three.js locally.
 
 ## Run a contact check
 
